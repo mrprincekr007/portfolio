@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Navbar from "@/components/Navbar";
+import HeroScene from "@/components/HeroScene";
 import {
   ArrowUpRightIcon,
   BehanceIcon,
@@ -47,6 +48,7 @@ export default function Hero({ onMenuOpen }) {
     <div className="hero-shell" id="home">
       <section className="hero">
         <div className="hero-grid" aria-hidden="true" />
+        <HeroScene />
         <Navbar onMenuOpen={onMenuOpen} />
 
         <p className="hero-exp">With 7+ Years of Experience</p>

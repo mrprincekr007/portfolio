@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { motion } from "motion/react";
 import {
   CloseIcon,
   FlowerIcon,
@@ -15,38 +16,49 @@ const links = [
   { num: "04", label: "Contact", href: "#contact" },
 ];
 
-export default function MenuOverlay({ open, onClose }) {
+export default function MenuOverlay({ onClose }) {
   useEffect(() => {
-    if (!open) return;
-
     const onKeyDown = (event) => {
       if (event.key === "Escape") onClose();
     };
 
     document.addEventListener("keydown", onKeyDown);
     document.body.style.overflow = "hidden";
+    window.__lenis?.stop();
 
     return () => {
       document.removeEventListener("keydown", onKeyDown);
       document.body.style.overflow = "";
+      window.__lenis?.start();
     };
-  }, [open, onClose]);
+  }, [onClose]);
 
   const handleNavigate = (event, href) => {
     event.preventDefault();
     onClose();
     window.setTimeout(() => {
-      document.querySelector(href)?.scrollIntoView({ behavior: "smooth" });
-    }, 80);
+      const target = document.querySelector(href);
+      if (!target) return;
+      const lenis = window.__lenis;
+      if (lenis) {
+        lenis.start();
+        lenis.scrollTo(target);
+      } else {
+        target.scrollIntoView({ behavior: "smooth" });
+      }
+    }, 430);
   };
 
   return (
-    <div
-      className={`menu-overlay ${open ? "is-open" : ""}`}
+    <motion.div
+      className="menu-overlay"
       role="dialog"
       aria-modal="true"
       aria-label="Site menu"
-      aria-hidden={!open}
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: 0.35, ease: [0.22, 0.61, 0.36, 1] }}
     >
       <div className="bg-grid" aria-hidden="true" />
 
@@ -66,16 +78,23 @@ export default function MenuOverlay({ open, onClose }) {
 
       <nav className="menu-links">
         {links.map((link, index) => (
-          <a
+          <motion.a
             key={link.href}
             className="menu-link"
             href={link.href}
-            style={{ "--i": index }}
+            initial={{ opacity: 0, y: 28 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 12 }}
+            transition={{
+              duration: 0.45,
+              ease: [0.22, 0.61, 0.36, 1],
+              delay: 0.08 + index * 0.06,
+            }}
             onClick={(event) => handleNavigate(event, link.href)}
           >
             <span className="num">{link.num}</span>
             {link.label}
-          </a>
+          </motion.a>
         ))}
       </nav>
 
@@ -113,6 +132,6 @@ export default function MenuOverlay({ open, onClose }) {
           </a>
         </div>
       </div>
-    </div>
+    </motion.div>
   );
 }

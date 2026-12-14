@@ -1,6 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { AnimatePresence } from "motion/react";
+import Experience from "@/components/Experience";
 import Hero from "@/components/Hero";
 import SectionTabs from "@/components/SectionTabs";
 import Story from "@/components/Story";
@@ -35,6 +37,7 @@ export default function Home() {
 
   return (
     <>
+      <Experience />
       <Hero onMenuOpen={openMenu} />
       <SectionTabs />
       <Story />
@@ -42,7 +45,9 @@ export default function Home() {
       <Projects />
       <RecentDesigns />
       <Footer />
-      <MenuOverlay open={menuOpen} onClose={closeMenu} />
+      <AnimatePresence>
+        {menuOpen ? <MenuOverlay onClose={closeMenu} /> : null}
+      </AnimatePresence>
     </>
   );
 }

@@ -2,10 +2,10 @@
 
 import { useEffect, useState } from "react";
 import Image from "next/image";
+import { AnimatePresence, motion } from "motion/react";
 import {
   ArrowUpRightIcon,
   CloseIcon,
-  PlusIcon,
 } from "@/components/icons";
 
 const projects = [
@@ -67,10 +67,12 @@ export default function Projects() {
 
     document.addEventListener("keydown", onKeyDown);
     document.body.style.overflow = "hidden";
+    window.__lenis?.stop();
 
     return () => {
       document.removeEventListener("keydown", onKeyDown);
       document.body.style.overflow = "";
+      window.__lenis?.start();
     };
   }, [active]);
 
@@ -141,45 +143,55 @@ export default function Projects() {
         </div>
       </div>
 
-      {active ? (
-        <div
-          className="lightbox"
-          role="dialog"
-          aria-modal="true"
-          aria-label={active.title}
-          onClick={() => setActive(null)}
-        >
-          <div
-            className="lightbox-inner"
-            onClick={(event) => event.stopPropagation()}
+      <AnimatePresence>
+        {active ? (
+          <motion.div
+            className="lightbox"
+            role="dialog"
+            aria-modal="true"
+            aria-label={active.title}
+            onClick={() => setActive(null)}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.25 }}
           >
-            <button
-              type="button"
-              className="lightbox-close"
-              onClick={() => setActive(null)}
-              aria-label="Close project details"
+            <motion.div
+              className="lightbox-inner"
+              onClick={(event) => event.stopPropagation()}
+              initial={{ opacity: 0, scale: 0.96, y: 16 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.97, y: 10 }}
+              transition={{ type: "spring", stiffness: 320, damping: 30 }}
             >
-              <CloseIcon />
-            </button>
-            <div className="lightbox-media">
-              <Image
-                src={active.image}
-                alt={active.alt}
-                width={active.width * 2}
-                height={active.height * 2}
-                sizes="(max-width: 900px) 92vw, 840px"
-              />
-            </div>
-            <div className="lightbox-caption">
-              <span className="project-num">{active.num}</span>
-              <div>
-                <h3>{active.title}</h3>
-                <p>{active.desc}</p>
+              <button
+                type="button"
+                className="lightbox-close"
+                onClick={() => setActive(null)}
+                aria-label="Close project details"
+              >
+                <CloseIcon />
+              </button>
+              <div className="lightbox-media">
+                <Image
+                  src={active.image}
+                  alt={active.alt}
+                  width={active.width * 2}
+                  height={active.height * 2}
+                  sizes="(max-width: 900px) 92vw, 840px"
+                />
               </div>
-            </div>
-          </div>
-        </div>
-      ) : null}
+              <div className="lightbox-caption">
+                <span className="project-num">{active.num}</span>
+                <div>
+                  <h3>{active.title}</h3>
+                  <p>{active.desc}</p>
+                </div>
+              </div>
+            </motion.div>
+          </motion.div>
+        ) : null}
+      </AnimatePresence>
     </section>
   );
 }
